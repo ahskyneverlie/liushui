@@ -1,0 +1,32 @@
+name: Build IPA
+
+on: 
+  workflow_dispatch:
+jobs:
+  build:
+      runs-on: macos-14
+      steps:
+        - uses: actions/checkout@v4
+
+        - name: 解压工程
+          run: |
+            if [ -f liushui-ios/project.yml ];then
+              echo "工程已在仓库里，跳过解压"
+            else
+              unzip -q "流水记账-iOS工程.zip"
+            fi
+- name: 安装 xcodegen
+  run: brew install xcodegen
+
+- name: 构建未签名 ipa
+  run: |
+    cd liushui-ios
+    chmod +x scripts/build-ipa.sh
+    ./scripts/build-ipa.sh
+
+- name: 上传 ipa
+  uses: actions/upload-artifact@v4
+  with:
+    name: Liushui-ipa
+    path: liushui-ios/build/Liushui.ipa
+    if-no-files-found: error
